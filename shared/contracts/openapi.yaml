@@ -1,0 +1,209 @@
+openapi: 3.1.0
+info:
+  title: 3D Digital Twin & Indoor Navigation Platform API
+  description: API hợp đồng phục vụ Web Portal (Next.js/CesiumJS) và Mobile App (Unity URP)
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080/api/v1
+    description: Môi trường phát triển cục bộ (Local Dev)
+
+paths:
+  /campuses:
+    get:
+      summary: Lấy danh sách các khuôn viên trường/cơ sở trực thuộc tổ chức
+      operationId: listCampuses
+      responses:
+        '200':
+          description: Danh sách khuôn viên
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Campus'
+
+  /campuses/{id}/buildings:
+    get:
+      summary: Lấy danh sách tòa nhà thuộc một khuôn viên
+      operationId: listBuildings
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Danh sách tòa nhà
+
+  /buildings/{id}/floors:
+    get:
+      summary: Lấy danh sách tầng thuộc một tòa nhà
+      operationId: listFloors
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Danh sách tầng
+
+  /rooms/search:
+    get:
+      summary: Tìm kiếm phòng theo mã phòng hoặc tên phòng
+      operationId: searchRooms
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Danh sách phòng phù hợp
+
+  /campuses/{id}/manifest:
+    get:
+      summary: Lấy tệp kê khai (Manifest) của gói dữ liệu ngoại tuyến
+      description: Dùng cho Mobile App kiểm tra phiên bản và thực hiện Delta Sync
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: If-None-Match
+          in: header
+          description: Mã phiên bản manifest hiện tại của mobile client
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Trả về manifest mới nhất
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OfflineManifest'
+        '304':
+          description: Dữ liệu trên client đã là mới nhất (Not Modified)
+
+  /navigation/route:
+    post:
+      summary: Tính toán lộ trình dẫn đường trong nhà (Indoor Routing)
+      operationId: calculateRoute
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RouteRequest'
+      responses:
+        '200':
+          description: Lộ trình đường đi chi tiết kèm danh sách waypoints
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RouteResponse'
+
+components:
+  schemas:
+    Campus:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        name:
+          type: string
+        centerLat:
+          type: number
+        centerLon:
+          type: number
+        version:
+          type: integer
+
+    RouteRequest:
+      type: object
+      required:
+        - fromNodeId
+        - toNodeId
+      properties:
+        fromNodeId:
+          type: string
+        toNodeId:
+          type: string
+        profile:
+          type: string
+          enum: [NORMAL, ACCESSIBLE, AVOID_STAIRS]
+          default: NORMAL
+
+    RouteResponse:
+      type: object
+      properties:
+        routeId:
+          type: string
+        totalDistanceMeters:
+          type: number
+        estimatedSeconds:
+          type: number
+        waypoints:
+          type: array
+          items:
+            type: object
+            properties:
+              x:
+                type: number
+              y:
+                type: number
+              z:
+                type: number
+              floorId:
+                type: string
+        instructions:
+          type: array
+          items:
+            type: string
+
+    OfflineManifest:
+      type: object
+      properties:
+        manifestVersion:
+          type: string
+        campusId:
+          type: string
+        version:
+          type: integer
+        minimumAppVersion:
+          type: string
+        database:
+          type: object
+          properties:
+            filename:
+              type: string
+            sizeBytes:
+              type: integer
+            sha256:
+              type: string
+        assets:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+              type:
+                type: string
+              path:
+                type: string
+              sizeBytes:
+                type: integer
+              sha256:
+                type: string

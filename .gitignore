@@ -1,0 +1,106 @@
+# =============================================================================
+# Root .gitignore for Wayverse (3D Digital Twin Platform)
+# =============================================================================
+
+# Operating System Files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Environment variables & secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Internal planning & architecture docs (kept local only)
+docs/
+
+# Editor & IDE files
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea/
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+
+# =============================================================================
+# Go (services/core-api)
+# =============================================================================
+/services/core-api/bin/
+/services/core-api/dist/
+/services/core-api/*.exe
+/services/core-api/*.test
+/services/core-api/*.prof
+
+# =============================================================================
+# Python (services/bim-worker)
+# =============================================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+.pytest_cache/
+
+# =============================================================================
+# Node / Next.js (apps/web)
+# =============================================================================
+/apps/web/node_modules/
+/apps/web/.next/
+/apps/web/out/
+/apps/web/build/
+/apps/web/.turbo/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# =============================================================================
+# Unity (apps/mobile-unity)
+# =============================================================================
+/[Aa]ssets/Plugins/Editor/JetBrains*
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uildCache/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Aa]ssets/[Aa]ssolve/
+/[Aa]ssets/[Ss]treamingAssets/aa/*
+/[Aa]ssets/[Aa]ddressable[Aa]ssets[Dd]ata/*/*.bin*
+ExportedObj/
+.consulo/
+*.csproj
+*.unityproj
+*.sln
+
+# =============================================================================
+# Data, Storage & Large Assets (MinIO, PostGIS volumes, IFC uploads)
+# =============================================================================
+data/
+uploads/
+*.ifc
+services/bim-worker/output_poc/
+services/bim-worker/samples/
+*.sqlite-journal
+*.sqlite-wal
+*.campuspkg
+infra/docker/pgdata/
+infra/docker/miniodata/
+infra/docker/redisdata/
